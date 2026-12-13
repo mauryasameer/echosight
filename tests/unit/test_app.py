@@ -15,6 +15,14 @@ def test_caption_mode_requires_image_path(capsys):
         main(["--mode", "caption"])
 
 
+def test_caption_mode_rejects_fetch_flickr8k(capsys):
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--mode", "caption", "--image", "image.jpg", "--fetch-flickr8k"])
+
+    assert exc_info.value.code == 2
+    assert "--fetch-flickr8k requires --mode train" in capsys.readouterr().err
+
+
 def test_train_mode_requires_data_present(tmp_path, capsys):
     exit_code = main([
         "--mode", "train",
