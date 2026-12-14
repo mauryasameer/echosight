@@ -3,6 +3,13 @@
 All notable changes to this project will be documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- Download Flickr8k from a public Hugging Face mirror with `--source hf` or use `--fetch-flickr8k` to download it before training.
+- Added `requirements-colab.txt` to keep Colab's preinstalled TensorFlow and Keras versions.
+
 ## [0.2.0] - 2026-09-22
 
 The v0.2.0 backlog logged in `[0.1.1]`'s Known Limitations, all closed with real code

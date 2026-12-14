@@ -19,7 +19,30 @@ pip install -r requirements.txt
 
 ## Data
 
-python scripts/fetch_data.py   # requires a Kaggle API token at ~/.kaggle/kaggle.json
+```sh
+python -m scripts.fetch_data               # requires ~/.kaggle/kaggle.json
+python -m scripts.fetch_data --source hf   # public mirror, requires PyArrow
+```
+
+Both sources populate `src/data/Images/` and `src/data/captions.txt`. Install
+PyArrow with `python -m pip install pyarrow` if it is missing in your local environment.
+
+## Train on Colab
+
+Train on a Google Colab GPU from your laptop with [phantomgpu](https://github.com/mauryasameer/phantomgpu) (v0.2, in development):
+
+```sh
+phantomgpu run --gpu t4 -m --requirements requirements-colab.txt \
+  --exclude 'src/data/**' --exclude 'checkpoints/**' --exclude 'reports/**' \
+  --exclude 'phantomgpu-out/**' \
+  --fetch checkpoints src.app -- --mode train --fetch-flickr8k --epochs 20 \
+  --feature-cache-dir /tmp/echosight-features
+```
+
+`--fetch-flickr8k` downloads the public mirror inside the same Colab runtime before
+training starts. Colab supplies PyArrow, TensorFlow and Keras. Training makes no LLM
+calls and requires no dataset credentials. The feature cache stays on Colab, and
+`--fetch checkpoints` retrieves the trained model checkpoints and tokenizer.
 
 ## Usage
 
