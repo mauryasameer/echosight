@@ -8,6 +8,7 @@ from meerax.llm.claude import ClaudeProvider
 from meerax.llm.ollama import OllamaProvider
 from meerax.llm.openai_provider import OpenAIProvider
 
+from scripts.fetch_data import fetch_flickr8k_data
 from src.services.caption_service import beam_caption, build_attention_figure, greedy_caption
 from src.services.data_service import (
     build_annotations,
@@ -33,6 +34,9 @@ LLM_PROVIDERS: dict[str, type] = {
 
 
 def _run_train(args: argparse.Namespace) -> int:
+    if args.fetch_flickr8k:
+        fetch_flickr8k_data(source="hf")
+
     try:
         df = load_captions(args.captions_csv, images_dir=args.images_dir)
     except FileNotFoundError as exc:
@@ -172,6 +176,11 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(prog="echosight")
     parser.add_argument("--mode", choices=["train", "caption"], required=True)
+    parser.add_argument(
+        "--fetch-flickr8k",
+        action="store_true",
+        help="Download Flickr8k from Hugging Face into src/data before training",
+    )
     parser.add_argument("--captions-csv", default="src/data/captions.txt")
     parser.add_argument("--images-dir", default="src/data/Images")
     parser.add_argument("--checkpoint-dir", default="checkpoints")
@@ -200,11 +209,12 @@ def main(argv: list[str] | None = None) -> int:
     except SystemExit as exc:
         return exc.code if isinstance(exc.code, int) else 2
 
-    if args.mode == "caption" and not args.image:
-        parser.error("--image is required when --mode caption")
-
     if args.mode == "train":
         return _run_train(args)
+    if args.fetch_flickr8k:
+        parser.error("--fetch-flickr8k requires --mode train")
+    if not args.image:
+        parser.error("--image is required when --mode caption")
     return _run_caption(args)
 
 
